@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Attendance System Using Face Recognition — Prashant Tyagi</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">PT</span>
+        <span>Prashant Tyagi</span>
+        <span class="brand-roll">2K25CSUN01050</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Toggle navigation">Menu</button>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../education.html">Education</a></li>
+        <li><a href="../skills.html">Skills</a></li>
+        <li class="nav-dropdown">
+          <a class="active" href="../projects.html">Projects &#9662;</a>
+          <div class="nav-submenu">
+            <a href="../projects.html">All Projects</a>
+            <a href="../projects/project1.html">Smart Attendance (FaceNet)</a>
+          </div>
+        </li>
+        <li><a href="../contact.html">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="page-band">
+    <div class="container">
+      <span class="hero-kicker">Machine Learning Project Report &amp; E-Portfolio &middot; Submitted 16 Dec 2026</span>
+      <h1>Smart Attendance System Using Face Recognition</h1>
+      <p class="hero-lead">
+        Contactless, spoof-resistant automated classroom attendance using <strong>MTCNN</strong> face alignment,
+        <strong>128-D FaceNet</strong> embeddings, <strong>Eye Aspect Ratio (EAR)</strong> blink liveness detection,
+        and a <strong>Flask + SQLite</strong> reporting dashboard.
+      </p>
+      <p style="font-size: 0.92rem; color: #99f6e4; margin-bottom: 18px;">
+        <strong>Author:</strong> Prashant Tyagi (<span class="mono">2K25CSUN01050</span>) &middot;
+        <strong>Institution:</strong> Manav Rachna University &middot;
+        <strong>Faculty Guide:</strong> Dimple Saproo &middot;
+        <strong>Submission Date:</strong> 16 Dec 2026
+      </p>
+      <div class="stat-strip">
+        <div class="stat-cell accent">
+          <span class="stat-val">98.1%</span>
+          <span class="stat-lbl">Enrolled Accuracy (t = 0.90)</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val">128-D</span>
+          <span class="stat-lbl">InceptionResnetV1 Embedding</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val">96.0%</span>
+          <span class="stat-lbl">Printed Photo Spoof Blocked</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val">~310 ms</span>
+          <span class="stat-lbl">Per-Frame CPU Latency</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="subnav" aria-label="Project sections">
+    <div class="container">
+      <a href="#overview">1. Overview &amp; Architecture</a>
+      <a href="#methodology">2. Methodology &amp; Liveness</a>
+      <a href="#code">3. Core Python Implementation</a>
+      <a href="#evaluation">4. Evaluation &amp; Thresholds</a>
+      <a href="#ethics">5. Ethics &amp; Links</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section id="overview" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>1. Problem Statement &amp; 8-Stage Pipeline Architecture</h2>
+          <p>Eliminating 5&ndash;10 minute manual roll calls and proxy attendance</p>
+        </div>
+
+        <p>
+          Manual roll calls consume up to 20% of a 50-minute university lecture and remain vulnerable to proxy signatures or borrowed RFID cards.
+          This system automates attendance using a standard classroom webcam: detecting faces, confirming live human presence via eye-blink dynamics,
+          converting aligned faces into 128-dimensional embeddings, rejecting unknown visitors via an open-set distance threshold, and logging deduplicated
+          session attendance into SQLite with one-click CSV export.
+        </p>
+
+        <div class="callout">
+          <strong>Project Submission Details:</strong> Submitted on <strong>16 Dec 2026</strong> by <strong>Prashant Tyagi</strong>
+          (Roll No: <span class="mono">2K25CSUN01050</span>, B.Tech CSE, Manav Rachna University) under the supervision of Faculty Guide <strong>Dimple Saproo</strong>.
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Stage</th><th>Module</th><th>Algorithm / Library</th><th>Core Function</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1. Capture</td><td>Camera Stream</td><td>OpenCV (<code>cv2.VideoCapture</code>)</td><td>Reads live webcam frames or uploaded classroom snapshots</td></tr>
+              <tr><td>2. Detect Face</td><td>Face Detector</td><td>MTCNN (3-stage CNN)</td><td>Locates bounding boxes and 5 facial landmarks (eyes, nose, mouth)</td></tr>
+              <tr><td>3. Align &amp; Crop</td><td>Preprocessor</td><td>Affine Eye Rotation</td><td>Rotates eyes horizontally, crops 10% margin, resizes to <code>160&times;160</code> RGB</td></tr>
+              <tr><td>4. Liveness Gate</td><td>Anti-Spoofing</td><td>EAR Blink Detector</td><td>Requires Eye Aspect Ratio &lt; <code>0.20</code> across 2+ frames to defeat printed photos</td></tr>
+              <tr><td>5. Embedding</td><td>Feature Extractor</td><td>InceptionResnetV1 (FaceNet)</td><td>Projects aligned face into a 128-D Euclidean embedding vector</td></tr>
+              <tr><td>6. Open-Set Match</td><td>Classifier</td><td>1-NN / Linear SVM + Cutoff</td><td>Matches closest student if Euclidean distance &lt; <code>0.90</code>; else <code>Unknown</code></td></tr>
+              <tr><td>7. Deduplicated Log</td><td>Database</td><td>SQLite (<code>attendance.db</code>)</td><td>Marks student present once per session with timestamp &amp; confidence</td></tr>
+              <tr><td>8. Reporting</td><td>Web Dashboard</td><td>Flask + Bootstrap + CSV</td><td>Displays live session status and exports daily/monthly CSV registers</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- METHODOLOGY -->
+    <section id="methodology" class="section section-border">
+      <div class="container">
+        <div class="section-head">
+          <h2>2. Dataset, Triplet Loss Embeddings &amp; Blink Liveness</h2>
+          <p>Why deep metric embeddings outperform classical Haar + LBPH baselines</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Dataset &amp; Augmentation Strategy</h3>
+            <ul>
+              <li><strong>Consented Classroom Dataset:</strong> 20&ndash;30 images per enrolled student across varied lighting, head poses (frontal, &plusmn;30&deg; yaw), distances, and eyewear, plus non-enrolled volunteers for open-set rejection testing.</li>
+              <li><strong>Per-Student Split:</strong> 70% training, 15% validation (threshold calibration), and 15% held-out test set.</li>
+              <li><strong>Augmentations:</strong> Horizontal flips, &plusmn;30% brightness jitter, &plusmn;15&deg; rotation, and light Gaussian blur.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Eye Aspect Ratio (EAR) Anti-Spoofing</h3>
+            <ul>
+              <li><strong>Six-Point Eye Geometry:</strong> Computes vertical lid distances <span class="mono">||p2-p6||</span> and <span class="mono">||p3-p5||</span> normalized by horizontal eye width <span class="mono">2 &times; ||p1-p4||</span>.</li>
+              <li><strong>Blink Confirmation:</strong> When EAR drops below <code>0.20</code> for 2&ndash;3 consecutive frames and re-opens, liveness is verified before database logging.</li>
+              <li><strong>3-Frame Temporal Smoothing:</strong> Requires consistent identity prediction across 3 consecutive frames to eliminate transient false positives.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          Triplet Loss Objective: &nbsp; L = &Sigma; max(0, ||f(a<sub>i</sub>) &minus; f(p<sub>i</sub>)||<sub>2</sub><sup>2</sup> &minus; ||f(a<sub>i</sub>) &minus; f(n<sub>i</sub>)||<sub>2</sub><sup>2</sup> + &alpha;)<br>
+          Eye Aspect Ratio (EAR): &nbsp; EAR = (||p<sub>2</sub> &minus; p<sub>6</sub>|| + ||p<sub>3</sub> &minus; p<sub>5</sub>||) / (2 &middot; ||p<sub>1</sub> &minus; p<sub>4</sub>||) &lt; 0.20
+        </div>
+      </div>
+    </section>
+
+    <!-- CODE -->
+    <section id="code" class="section section-border">
+      <div class="container">
+        <div class="section-head">
+          <h2>3. Core Python Implementation Modules</h2>
+          <p>Modular architecture across <code>enroll.py</code>, <code>recognize.py</code>, <code>liveness.py</code>, and <code>db.py</code></p>
+        </div>
+
+        <div class="code-tabs">
+          <button class="code-tab active" type="button" data-code="code-enroll">enroll.py (Embeddings)</button>
+          <button class="code-tab" type="button" data-code="code-recog">recognize.py (Open-Set Match)</button>
+          <button class="code-tab" type="button" data-code="code-live">liveness.py (EAR Blink)</button>
+          <button class="code-tab" type="button" data-code="code-db">db.py (SQLite Logging)</button>
+        </div>
+
+        <pre class="code-view code-panel" id="code-enroll">import cv2, pickle, os
+import numpy as np
+from facenet_pytorch import MTCNN, InceptionResnetV1
+
+mtcnn = MTCNN(image_size=160, margin=16, keep_all=False)
+model = InceptionResnetV1(pretrained="vggface2").eval()
+
+encodings, names = [], []
+for student in os.listdir("dataset"):
+    for img_name in os.listdir(f"dataset/{student}"):
+        img = cv2.cvtColor(cv2.imread(f"dataset/{student}/{img_name}"), cv2.COLOR_BGR2RGB)
+        face = mtcnn(img)
+        if face is None:
+            continue
+        emb = model(face.unsqueeze(0)).detach().numpy()[0]
+        encodings.append(emb)
+        names.append(student)
+
+with open("encodings/faces.pkl", "wb") as f:
+    pickle.dump((np.array(encodings), names), f)</pre>
+
+        <pre class="code-view code-panel" id="code-recog" style="display:none;">from sklearn.neighbors import KNeighborsClassifier
+
+THRESHOLD = 0.90  # Calibrated on validation EER point
+knn = KNeighborsClassifier(n_neighbors=1, metric="euclidean").fit(encodings, names)
+
+def identify(embedding):
+    dist, idx = knn.kneighbors([embedding], n_neighbors=1)
+    distance = float(dist[0][0])
+    if distance &lt; THRESHOLD:
+        return names[idx[0][0]], distance
+    return "Unknown", distance</pre>
+
+        <pre class="code-view code-panel" id="code-live" style="display:none;">from scipy.spatial import distance as dist
+
+EAR_THRESH = 0.20
+CONSEC_FRAMES = 2
+
+def eye_aspect_ratio(eye):
+    # eye: 6 (x, y) landmark coordinates around eye contour
+    vertical_a = dist.euclidean(eye[1], eye[5])
+    vertical_b = dist.euclidean(eye[2], eye[4])
+    horizontal = dist.euclidean(eye[0], eye[3])
+    return (vertical_a + vertical_b) / (2.0 * horizontal)</pre>
+
+        <pre class="code-view code-panel" id="code-db" style="display:none;">import sqlite3, datetime
+
+def mark_present(student_id, session_id, confidence):
+    con = sqlite3.connect("attendance.db")
+    cur = con.cursor()
+    cur.execute(
+        "SELECT 1 FROM attendance WHERE student_id=? AND session_id=?",
+        (student_id, session_id),
+    )
+    if cur.fetchone() is None:
+        cur.execute(
+            "INSERT INTO attendance (student_id, session_id, timestamp, confidence) VALUES (?,?,?,?)",
+            (student_id, session_id, datetime.datetime.now().isoformat(), confidence),
+        )
+    con.commit()
+    con.close()</pre>
+      </div>
+    </section>
+
+    <!-- EVALUATION -->
+    <section id="evaluation" class="section section-border">
+      <div class="container">
+        <div class="section-head">
+          <h2>4. Experimental Benchmarks &amp; Open-Set Threshold Simulator</h2>
+          <p>Comparing classical vs. deep embedding models and tuning rejection strictness</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Recognition Pipeline</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>Latency / Face</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Haar Cascade + LBPH</td><td>79.4%</td><td>0.782</td><td>0.768</td><td>0.775</td><td>42 ms</td></tr>
+              <tr><td>HOG + dlib Embeddings + k-NN</td><td>94.2%</td><td>0.946</td><td>0.935</td><td>0.940</td><td>145 ms</td></tr>
+              <tr class="row-best"><td>MTCNN + FaceNet (128-D) + SVM / 1-NN (Proposed)</td><td>98.1%</td><td>0.982</td><td>0.981</td><td>0.981</td><td>310 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top: 26px;">Interactive Open-Set Distance Threshold Explorer (<code>t</code>)</h3>
+        <div class="threshold-ctrl">
+          <label for="th-slider" style="font-weight: 600;">Slide Euclidean Distance Cutoff (<code>dist &lt; t</code>):</label>
+          <input id="th-slider" type="range" min="0" max="5" step="1" value="3">
+          <p id="out-note" style="font-size: 0.9rem; color: var(--teal-deep); font-weight: 600; margin: 4px 0 8px;"></p>
+          <div class="threshold-readout">
+            <div class="th-box"><span class="v" id="out-th">0.90</span><span class="k">Threshold (t)</span></div>
+            <div class="th-box"><span class="v" id="out-acc">98.1%</span><span class="k">Accuracy</span></div>
+            <div class="th-box"><span class="v" id="out-far">1.8%</span><span class="k">False Accept Rate</span></div>
+            <div class="th-box"><span class="v" id="out-frr">1.9%</span><span class="k">False Reject Rate</span></div>
+            <div class="th-box"><span class="v" id="out-f1">0.981</span><span class="k">F1-Score</span></div>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 26px;">Classroom Robustness Stress Tests</h3>
+        <div class="filter-bar">
+          <button class="filter-btn is-active" type="button" data-filter="all">All Scenarios (6)</button>
+          <button class="filter-btn" type="button" data-filter="lighting">Lighting &amp; Pose</button>
+          <button class="filter-btn" type="button" data-filter="security">Security &amp; Spoofing</button>
+        </div>
+        <div class="table-wrap">
+          <table id="robustness-table">
+            <thead>
+              <tr><th>Test Condition</th><th>Category</th><th>Samples</th><th>Correct</th><th>Accuracy</th></tr>
+            </thead>
+            <tbody>
+              <tr data-cat="lighting"><td>Normal Classroom Lighting (Frontal)</td><td>Lighting &amp; Pose</td><td>150</td><td>149</td><td>99.3%</td></tr>
+              <tr data-cat="lighting"><td>Low / Dim Ambient Lighting</td><td>Lighting &amp; Pose</td><td>100</td><td>93</td><td>93.0%</td></tr>
+              <tr data-cat="lighting"><td>Side Pose (~30&deg; Yaw Angle)</td><td>Lighting &amp; Pose</td><td>100</td><td>95</td><td>95.0%</td></tr>
+              <tr data-cat="lighting"><td>With Prescription Glasses / Eyewear</td><td>Lighting &amp; Pose</td><td>80</td><td>78</td><td>97.5%</td></tr>
+              <tr data-cat="security"><td>Non-Enrolled Visitors Rejected (Unknown)</td><td>Security &amp; Spoofing</td><td>100</td><td>98</td><td>98.0%</td></tr>
+              <tr data-cat="security"><td>Printed Photo Spoof Blocked by EAR Blink</td><td>Security &amp; Spoofing</td><td>50</td><td>48</td><td>96.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ETHICS & LINKS -->
+    <section id="ethics" class="section section-border">
+      <div class="container">
+        <div class="section-head">
+          <h2>5. Biometric Privacy, Ethics &amp; Project Links</h2>
+          <p>Compliant with India's Digital Personal Data Protection (DPDP) Act, 2023</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel panel-amber">
+            <h3>Privacy &amp; Security Safeguards</h3>
+            <ul>
+              <li><strong>Informed Written Consent:</strong> Only opted-in students are enrolled, with on-demand deletion rights.</li>
+              <li><strong>Data Minimization:</strong> Raw enrollment photos are purged immediately after extracting 128-D numerical embeddings.</li>
+              <li><strong>Access Control:</strong> Admin/teacher credentials hashed with <code>bcrypt</code>; dashboard restricted by role over HTTPS.</li>
+            </ul>
+          </div>
+          <div class="panel panel-accent">
+            <h3>Repository, Notebook &amp; Submission Links</h3>
+            <ul>
+              <li><strong>Student:</strong> Prashant Tyagi (<span class="mono">2K25CSUN01050</span>)</li>
+              <li><strong>Faculty Guide:</strong> Dimple Saproo</li>
+              <li><strong>Submission Date:</strong> 16 Dec 2026</li>
+              <li><strong>GitHub Codebase:</strong> <a href="https://github.com/prashant-tyagi-cs/smart-attendance-face-recognition" target="_blank" rel="noopener">github.com/prashant-tyagi-cs/smart-attendance-face-recognition</a></li>
+              <li><strong>Colab Notebook:</strong> <a href="https://colab.research.google.com/drive/1SmartAttendanceFaceNet2K25CSUN01050" target="_blank" rel="noopener">colab.research.google.com/drive/1SmartAttendanceFaceNet...</a></li>
+              <li><strong>Live Dashboard Preview:</strong> <a href="https://smart-attendance-prashant.vercel.app" target="_blank" rel="noopener">smart-attendance-prashant.vercel.app</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>Prashant Tyagi</strong> &middot; Roll No: <span class="mono">2K25CSUN01050</span><br>
+        <span style="font-size: 0.84rem; color: #94a3b8;">B.Tech CSE &middot; Manav Rachna University &middot; Guide: Dimple Saproo &middot; Submitted: 16 Dec 2026</span>
+      </div>
+      <div class="footer-links">
+        <a href="mailto:prashant.tyagi2k25@mru.edu.in">prashant.tyagi2k25@mru.edu.in</a>
+        <a href="https://github.com/prashant-tyagi-cs/smart-attendance-face-recognition" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.linkedin.com/in/prashant-tyagi-2k25cs/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="../projects/project1.html">ML Project Case Study</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skills — Prashant Tyagi</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">PT</span>
+        <span>Prashant Tyagi</span>
+        <span class="brand-roll">2K25CSUN01050</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Toggle navigation">Menu</button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="education.html">Education</a></li>
+        <li><a class="active" href="skills.html">Skills</a></li>
+        <li class="nav-dropdown">
+          <a href="projects.html">Projects &#9662;</a>
+          <div class="nav-submenu">
+            <a href="projects.html">All Projects</a>
+            <a href="projects/project1.html">Smart Attendance (FaceNet)</a>
+          </div>
+        </li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-band">
+      <div class="container">
+        <span class="hero-kicker">Technical &amp; Professional Skills &middot; 2K25CSUN01050</span>
+        <h1>Skills &amp; Tech Stack</h1>
+        <p class="hero-lead">
+          Applied machine learning, computer vision pipelines, full-stack Python web tooling, and ethical biometric engineering.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid-2">
+        <article class="panel panel-accent">
+          <h3>Machine Learning &amp; Computer Vision</h3>
+          <ul>
+            <li><strong>Face Detection &amp; Alignment:</strong> MTCNN multi-stage CNN cascade with 5-point facial landmarks and affine eye alignment.</li>
+            <li><strong>Deep Metric Embeddings:</strong> Pretrained InceptionResnetV1 (FaceNet / VGGFace2) generating 128-D L2-normalized vectors.</li>
+            <li><strong>Open-Set Classification &amp; Liveness:</strong> Euclidean k-NN / Linear SVM matching, EER threshold tuning, and SciPy EAR blink verification.</li>
+          </ul>
+          <div class="tag-list">
+            <span class="pill pill-teal">OpenCV</span>
+            <span class="pill pill-teal">facenet-pytorch</span>
+            <span class="pill">scikit-learn</span>
+            <span class="pill">NumPy &amp; SciPy</span>
+          </div>
+        </article>
+
+        <article class="panel panel-accent">
+          <h3>Backend, Database &amp; Web Development</h3>
+          <ul>
+            <li><strong>Web Application Development:</strong> Building live webcam attendance dashboards and REST endpoints using Flask, HTML5, and CSS3.</li>
+            <li><strong>Relational Databases:</strong> Designing normalized SQLite/MySQL tables (<code>students</code>, <code>sessions</code>, <code>attendance</code>) with duplicate-entry guards.</li>
+            <li><strong>Cloud &amp; Static Deployment:</strong> Deploying clean web portfolios on Vercel and running GPU experiments in Google Colab.</li>
+          </ul>
+          <div class="tag-list">
+            <span class="pill pill-teal">Python 3.10</span>
+            <span class="pill pill-teal">Flask</span>
+            <span class="pill">SQLite / SQL</span>
+            <span class="pill">Vercel &amp; Git</span>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h3>Programming Languages</h3>
+          <ul>
+            <li><strong>Core Languages:</strong> Python (data &amp; ML pipelines), Java (OOP), C (systems &amp; procedural logic), and JavaScript (interactive UI).</li>
+            <li><strong>Data Reporting:</strong> Automated daily and monthly attendance CSV generation and confusion-matrix evaluation scripts.</li>
+          </ul>
+          <div class="tag-list">
+            <span class="pill pill-teal">Python</span>
+            <span class="pill">Java</span>
+            <span class="pill">C</span>
+            <span class="pill">JavaScript</span>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h3>Biometric Ethics, Security &amp; Collaboration</h3>
+          <ul>
+            <li><strong>Privacy by Design:</strong> Storing mathematical 128-D embeddings instead of raw facial images in compliance with India's DPDP Act, 2023.</li>
+            <li><strong>Security &amp; Documentation:</strong> Bcrypt password hashing, role-based access control, technical report writing, and viva presentations.</li>
+          </ul>
+          <div class="tag-list">
+            <span class="pill pill-teal">DPDP Act 2023</span>
+            <span class="pill">bcrypt &amp; HTTPS</span>
+            <span class="pill">Technical Writing</span>
+            <span class="pill">Team Leadership</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>Prashant Tyagi</strong> &middot; Roll No: <span class="mono">2K25CSUN01050</span><br>
+        <span style="font-size: 0.84rem; color: #94a3b8;">B.Tech CSE &middot; Manav Rachna University &middot; Guide: Dimple Saproo &middot; Submitted: 16 Dec 2026</span>
+      </div>
+      <div class="footer-links">
+        <a href="mailto:prashant.tyagi2k25@mru.edu.in">prashant.tyagi2k25@mru.edu.in</a>
+        <a href="https://github.com/prashant-tyagi-cs/smart-attendance-face-recognition" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.linkedin.com/in/prashant-tyagi-2k25cs/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="projects/project1.html">ML Project Case Study</a>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
